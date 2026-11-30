@@ -8115,6 +8115,14 @@ public:
 
       hx::tlsStackContext = 0;
 
+      // Give up the current allocation hole before the allocator goes to
+      // the pool. When a thread attaches again, the allocator is taken out
+      // of the pool and added to the local allocators in two steps: a
+      // collection that runs in between sees it in neither list, and would
+      // leave it with a hole whose rows were reclaimed and handed to
+      // another thread.
+      Reset();
+
       if (!sGlobalAlloc->ReturnToPoolLocked(this))
          delete this;
    }
